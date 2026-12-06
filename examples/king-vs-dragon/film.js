@@ -301,6 +301,7 @@ const mirA = (a, left) => (left ? Math.PI - a : a);
 export function renderFrame(t) {
   const ta = actionTime(t), kq = kingPose(ta), kx = kq.x ?? 0, kL = kq.flip, kS = kL ? -1 : 1;
   const cam = camera(t, ta), [sx, sy] = shake(t);
+  cam.s *= CFG.PIXEL ?? 0.75; // pixel size: 1 chunky, 0.75 medium (default), 0.5 fine
   const w = Math.round(OUT_W / cam.s), h = Math.round(OUT_H / cam.s), f = frameFor(w, h);
   clearFrame(f);
   f.ox = Math.round(cam.x - w / 2) + sx;

@@ -1,6 +1,6 @@
 ---
 name: ast-pixel-films
-description: AST Pixel Films by Grow With AST. Makes short pixel-art action films (fights, chases, power-ups, little stories) as code on top of pixelfx (244 MIT pixel effects + a rigged hero), in landscape 16:9 or portrait 9:16, with a made-from-scratch beat, sound effects and an optional voice-over. Starts by asking, one question at a time: which of 10 ideas (or their own), beat speed (slow / middle / fast), voice-over or not, their script or ours, length, then landscape or portrait. Then it directs the film, checks it with stills and a motion check, opens a live preview and renders locally only after the user's OK. Free and local (Node, HyperFrames, ffmpeg, numpy). Use for "/ast-pixel-films", "pixel film", "pixel art video", "pixel fight video", "8-bit / 16-bit style short", "make a video with pixelfx", or "king vs dragon style video".
+description: AST Pixel Films by Grow With AST. Makes short pixel-art action films (fights, chases, power-ups, little stories) as code on top of pixelfx (244 MIT pixel effects + a rigged hero), in landscape 16:9 or portrait 9:16, with a made-from-scratch beat, sound effects and an optional voice-over. Starts by asking, one question at a time: which of 10 ideas (or their own), beat speed (slow / middle / fast), voice-over or not, their script or ours, length, then landscape or portrait, then pixel size (chunky / medium / fine). Then it directs the film, checks it with stills and a motion check, opens a live preview and renders locally only after the user's OK. Free and local (Node, HyperFrames, ffmpeg, numpy). Use for "/ast-pixel-films", "pixel film", "pixel art video", "pixel fight video", "8-bit / 16-bit style short", "make a video with pixelfx", or "king vs dragon style video".
 ---
 
 # AST Pixel Films
@@ -28,7 +28,7 @@ Run `node SKILL_DIR/scripts/doctor.mjs` (macOS with Homebrew: if `node` fails to
 `export PATH=/opt/homebrew/opt/node@22/bin:$PATH` in the same command). It checks Node 22+, ffmpeg, python3 + numpy, and npx hyperframes, and prints
 the exact install command for anything missing (macOS: Homebrew; Windows: winget). Fix what it lists, with the user's OK.
 
-## The six questions (one per message, in this order)
+## The seven questions (one per message, in this order)
 
 **1. Idea.** Show the 10 ideas from `references/ideas.md` as a numbered list (title + one line each), and add
 "11. Your own idea: tell me in one or two lines". If they pick their own, repeat it back in one line.
@@ -51,13 +51,18 @@ is at least the voice's length plus 1.5 s.
 
 **6. Format.** 1. Landscape 16:9 (YouTube) 2. Portrait 9:16 (Shorts / Reels / TikTok).
 
-Then say in two lines what you will make (idea, beat, voice, length, format) and build it. No more questions unless
+**7. Pixel size.** "How big should the pixels be?" 1. Chunky (100%: big retro pixels, characters fill the frame)
+2. Medium (75%: finer pixels, more of the world shows; recommended, the default) 3. Fine (50%: very fine pixels,
+characters small on screen, the live preview may stutter). Pass it as `--pixel chunky|medium|fine`; it is
+`CFG.PIXEL` in `scene/config.js` and can be changed later in one line.
+
+Then say in two lines what you will make (idea, beat, voice, length, format, pixel size) and build it. No more questions unless
 something is truly blocked.
 
 ## Build
 
 1. **New film folder.** Ask where films should live only if the user has not said; default `./pixel-films/`.
-   `node SKILL_DIR/scripts/new_film.mjs --out <films folder> --name <Film_Name> --orient landscape|portrait --dur <s> --title "<Title>"`
+   `node SKILL_DIR/scripts/new_film.mjs --out <films folder> --name <Film_Name> --orient landscape|portrait --dur <s> --pixel chunky|medium|fine --title "<Title>"`
    (add `--example king-vs-dragon` for idea 1: it copies the finished 20 s film, script and sound cues; that film is
    fixed at 20 s, so for another length start from the starter and borrow its pieces.)
    It also writes a default `cues.json` and builds a first soundtrack, so the film previews with sound at once.

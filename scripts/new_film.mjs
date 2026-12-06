@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Make a new pixel film folder from the template.
 //   node scripts/new_film.mjs --out <films folder> --name <Film_Name> [--orient landscape|portrait] [--dur 20] [--fps 30]
-//        [--title "Shown title"] [--example king-vs-dragon]
+//        [--pixel chunky|medium|fine (or 1|0.75|0.5, default medium)] [--title "Shown title"] [--example king-vs-dragon]
 import { cpSync, readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -12,11 +12,13 @@ if (!a.out || !a.name) { console.error("need --out <folder> --name <Film_Name>")
 const orient = a.orient === "portrait" ? "portrait" : "landscape", W = orient === "portrait" ? 1080 : 1920, H = orient === "portrait" ? 1920 : 1080;
 const DUR = a.example ? 20 : +(a.dur || 20),  // the example is choreographed for 20 s
  FPS = +(a.fps || 30), title = a.title || a.name.replace(/_/g, " ");
+// pixel size: 1 = chunky (big pixels), 0.75 = medium (default), 0.5 = fine (small characters, slower preview)
+const PIXEL = { chunky: 1, medium: 0.75, fine: 0.5 }[a.pixel] ?? (+a.pixel || 0.75);
 const dir = resolve(a.out, a.name);
 if (existsSync(join(dir, "index.html"))) { console.error("already exists:", dir); process.exit(1); }
 mkdirSync(dir, { recursive: true });
 cpSync(join(ROOT, "template"), dir, { recursive: true });
-writeFileSync(join(dir, "scene/config.js"), `// Written by scripts/new_film.mjs. W x H is the output size; the film draws at W/s x H/s pixels and is blown up.\nexport const CFG = { W: ${W}, H: ${H}, DUR: ${DUR}, FPS: ${FPS}, ORIENT: "${orient}" };\n`);
+writeFileSync(join(dir, "scene/config.js"), `// Written by scripts/new_film.mjs. W x H is the output size; the film draws at W/s x H/s pixels and is blown up.\nexport const CFG = { W: ${W}, H: ${H}, DUR: ${DUR}, FPS: ${FPS}, ORIENT: "${orient}", PIXEL: ${PIXEL} };\n`);
 const html = readFileSync(join(dir, "index.html"), "utf8").replaceAll("{{W}}", W).replaceAll("{{H}}", H).replaceAll("{{DUR}}", DUR).replaceAll("{{TITLE}}", title);
 writeFileSync(join(dir, "index.html"), html);
 if (a.example) {
@@ -38,4 +40,4 @@ for (const py of process.platform === "win32" ? ["python", "py"] : ["python3", "
 }
 mkdirSync(join(dir, ".videohub"), { recursive: true });
 writeFileSync(join(dir, ".videohub/project.json"), JSON.stringify({ title, render: { fps: FPS } }, null, 1) + "\n");
-console.log(`film ready: ${dir}\n  ${W}x${H} (${orient}), ${DUR} s at ${FPS} fps\n  next: write scene/film.js and cues.json, then  node tools/stills.mjs stills.png 1 2 3`);
+console.log(`film ready: ${dir}\n  ${W}x${H} (${orient}), ${DUR} s at ${FPS} fps, pixel size ${PIXEL}\n  next: write scene/film.js and cues.json, then  node tools/stills.mjs stills.png 1 2 3`);

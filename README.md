@@ -26,6 +26,7 @@ In Claude Code type `/ast-pixel-films` (or "make a pixel film"). Claude asks, on
 4. your script, or one written for you,
 5. length (10-60 s),
 6. landscape or portrait,
+7. pixel size: chunky (100%), medium (75%, default) or fine (50%),
 
 then builds the film, checks it with stills and a motion check, opens a live preview for your notes, and renders an
 MP4 locally when you say so.

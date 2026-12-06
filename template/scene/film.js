@@ -74,6 +74,7 @@ const frameFor = (w, h) => { const k = w + "x" + h; if (!frames.has(k)) frames.s
 export function renderFrame(t) {
   const ta = actionTime(t), q = heroPose(ta), hx = q.x ?? 0;
   const cam = camera(t, ta, hx), [sx, sy] = shake(t);
+  cam.s *= CFG.PIXEL ?? 0.75; // pixel size: 1 chunky, 0.75 medium (default), 0.5 fine
   const w = Math.round(OUT_W / cam.s), h = Math.round(OUT_H / cam.s), f = frameFor(w, h);
   clearFrame(f);
   f.ox = Math.round(cam.x - w / 2) + sx;

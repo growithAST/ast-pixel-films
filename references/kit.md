@@ -58,3 +58,8 @@ Colours: `ramp([...hex])` + `step(ramp, level)` for hard light steps, `bayer` fo
 ## Composite (rgbaAt)
 colour x ambient + light + flash, written into an RGBA array at the frame's own size; index.html scales it up with
 `image-rendering: pixelated`. Keep `renderFrame` free of randomness that is not seeded and of state carried between frames.
+
+## Pixel size
+`CFG.PIXEL` in `scene/config.js` (set by `new_film.mjs --pixel`): 1 = chunky, 0.75 = medium (default), 0.5 = fine.
+`renderFrame` multiplies the camera scale by it, so every shot keeps its framing logic; smaller pixels show more world
+and make characters smaller on screen. Fine (0.5) roughly doubles the work per frame.
