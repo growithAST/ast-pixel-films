@@ -8,12 +8,15 @@ Built on [pixelfx](https://github.com/patch-gg/pixelfx) (MIT): 244 pixel effects
 
 ## Example videos
 
-Three finished 20 s fights made with this skill (1920×1080, 30 fps, fighters at 3× detail). Click a picture to open
-the video; each folder also holds the film's code, script and sound cues, so you can start a new film from it.
+Three finished 20 s fights made with this skill (1920×1080, 30 fps, fighters at 3× detail). The previews below play
+right here (small, silent GIFs). Click one, or "▶ Full video", to watch the real MP4 with sound. Each folder also holds
+the film's code, script and sound cues, so you can start a new film from it.
 
-| [![King vs Dragon](examples/king-vs-dragon/poster.jpg)](examples/king-vs-dragon/king-vs-dragon.mp4) | [![Fire Tiger vs Ice Wolf](examples/tiger-vs-wolf/poster.jpg)](examples/tiger-vs-wolf/tiger-vs-wolf.mp4) | [![Rainbow Unicorn vs Thunder Monkey](examples/unicorn-vs-monkey/poster.jpg)](examples/unicorn-vs-monkey/unicorn-vs-monkey.mp4) |
+| King vs Dragon | Fire Tiger vs Ice Wolf | Rainbow Unicorn vs Thunder Monkey |
 |---|---|---|
-| **King vs Dragon**: storm arena, fire breath, a lightning sword. [▶ Watch](examples/king-vs-dragon/king-vs-dragon.mp4) | **Fire Tiger vs Ice Wolf**: snowy pass at night, frozen in ice, a meteor dive; real physics, our own EDM. [▶ Watch](examples/tiger-vs-wolf/tiger-vs-wolf.mp4) | **Rainbow Unicorn vs Thunder Monkey**: dusk valley, clones, a growing staff; real physics, our own EDM. [▶ Watch](examples/unicorn-vs-monkey/unicorn-vs-monkey.mp4) |
+| [![King vs Dragon](examples/king-vs-dragon/preview.gif)](examples/king-vs-dragon/king-vs-dragon.mp4?raw=true) | [![Fire Tiger vs Ice Wolf](examples/tiger-vs-wolf/preview.gif)](examples/tiger-vs-wolf/tiger-vs-wolf.mp4?raw=true) | [![Rainbow Unicorn vs Thunder Monkey](examples/unicorn-vs-monkey/preview.gif)](examples/unicorn-vs-monkey/unicorn-vs-monkey.mp4?raw=true) |
+| Storm arena, fire breath, a lightning sword. | Snowy pass at night, frozen in ice, a meteor dive; real physics, our own EDM. | Dusk valley, clones, a growing staff; real physics, our own EDM. |
+| [▶ Full video (MP4, 24 MB)](examples/king-vs-dragon/king-vs-dragon.mp4?raw=true) | [▶ Full video (MP4, 45 MB)](examples/tiger-vs-wolf/tiger-vs-wolf.mp4?raw=true) | [▶ Full video (MP4, 52 MB)](examples/unicorn-vs-monkey/unicorn-vs-monkey.mp4?raw=true) |
 | `--example king-vs-dragon` | `--example tiger-vs-wolf` | `--example unicorn-vs-monkey` |
 
 ## Install
