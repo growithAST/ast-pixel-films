@@ -6,6 +6,16 @@ voice-over. Free and local: no paid APIs, no cloud render.
 
 Built on [pixelfx](https://github.com/patch-gg/pixelfx) (MIT): 244 pixel effects and a rigged character.
 
+## Example videos
+
+Three finished 20 s fights made with this skill (1920×1080, 30 fps, fighters at 3× detail). Click a picture to open
+the video; each folder also holds the film's code, script and sound cues, so you can start a new film from it.
+
+| [![King vs Dragon](examples/king-vs-dragon/poster.jpg)](examples/king-vs-dragon/king-vs-dragon.mp4) | [![Fire Tiger vs Ice Wolf](examples/tiger-vs-wolf/poster.jpg)](examples/tiger-vs-wolf/tiger-vs-wolf.mp4) | [![Rainbow Unicorn vs Thunder Monkey](examples/unicorn-vs-monkey/poster.jpg)](examples/unicorn-vs-monkey/unicorn-vs-monkey.mp4) |
+|---|---|---|
+| **King vs Dragon**: storm arena, fire breath, a lightning sword. [▶ Watch](examples/king-vs-dragon/king-vs-dragon.mp4) | **Fire Tiger vs Ice Wolf**: snowy pass at night, frozen in ice, a meteor dive; real physics, our own EDM. [▶ Watch](examples/tiger-vs-wolf/tiger-vs-wolf.mp4) | **Rainbow Unicorn vs Thunder Monkey**: dusk valley, clones, a growing staff; real physics, our own EDM. [▶ Watch](examples/unicorn-vs-monkey/unicorn-vs-monkey.mp4) |
+| `--example king-vs-dragon` | `--example tiger-vs-wolf` | `--example unicorn-vs-monkey` |
+
 ## Install
 
 ```bash
