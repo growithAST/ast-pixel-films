@@ -1,0 +1,7 @@
+{
+ "name": "ast-pixel-films",
+ "private": true,
+ "type": "module",
+ "description": "Tools for AST Pixel Films. The film pages need nothing; only the physics bake uses Rapier.",
+ "dependencies": { "@dimforge/rapier2d-compat": "0.21.0" }
+}

@@ -63,3 +63,18 @@ colour x ambient + light + flash, written into an RGBA array at the frame's own 
 `CFG.PIXEL` in `scene/config.js` (set by `new_film.mjs --pixel`): 1 = chunky, 0.75 = medium (default), 0.5 = fine.
 `renderFrame` multiplies the camera scale by it, so every shot keeps its framing logic; smaller pixels show more world
 and make characters smaller on screen. Fine (0.5) roughly doubles the work per frame.
+
+## physics.js (real debris, baked with Rapier)
+`drawPhysics(frame, ta, only?)` draws every body baked by `scripts/physics_bake.mjs` into `scene/baked/physics.js`:
+rocks / ice / wood as lit, rotating pixel polygons that settle on the floor; snow, embers, sparks, petals and stars as
+glowing points that fade by `life`. `only` takes a kind or a list, to draw some kinds behind the fighters and the rest
+in front. `setPhysicsLook(kind, colours)` recolours a kind ([dark, mid, light] per variant).
+Fighter colliders follow `track(t).actors` (`hidden: true` removes one); `up` leaves room for legs so debris rolls
+under bellies. Heavy pieces pass through fighters for `ghost` seconds (0.12) so a burst from inside a body does not
+explode. Keep it to ~350 bodies per film (about 350 KB baked).
+
+## beast.js, monkey.js, wilds.js
+`drawBeast(frame, X, Y, kind, pose, t)`: tiger, wolf, unicorn on IK legs (pose: lift rear crouch run step air stretch
+neck head jaw tail tailUp eyes flash tint flip); returns anchors (mouth head eye chest body horn paw hip sh tailTip).
+`drawMonkey(frame, X, Y, q, o)`: the hero rig as a monkey with ears, tail and `WEAPONS.staff` (`q.staffK` = length).
+`wilds.js`: `PLACES.snow` / `PLACES.dusk`, `drawSky`, `drawGround`, `drawWeather(frame, t, cam, kind, density, wind)`.

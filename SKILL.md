@@ -27,6 +27,7 @@ come from our own PX01 "King vs Dragon" promo (`examples/king-vs-dragon`, the qu
 Run `node SKILL_DIR/scripts/doctor.mjs` (macOS with Homebrew: if `node` fails to start or is older than 22, first
 `export PATH=/opt/homebrew/opt/node@22/bin:$PATH` in the same command). It checks Node 22+, ffmpeg, python3 + numpy, and npx hyperframes, and prints
 the exact install command for anything missing (macOS: Homebrew; Windows: winget). Fix what it lists, with the user's OK.
+Then run `npm install` once in SKILL_DIR: it fetches Rapier (`@dimforge/rapier2d-compat`, free, Apache-2.0) for the physics bake.
 
 ## The seven questions (one per message, in this order)
 
@@ -70,7 +71,9 @@ something is truly blocked.
 3. **Direct `scene/film.js`.** Read `references/directing.md` (the rules that made PX01 work) and
    `references/kit.md` (what each piece draws and how to use any of the 244 effects) before writing. Keep the
    structure of the starter / example: holds + shakes + flashes -> poses and keys -> facing -> track(t) -> camera ->
-   renderFrame(t) -> rgbaAt(t). New creatures and props are drawn with `scene/raster.js` Layers the way
+   renderFrame(t) -> rgbaAt(t). Four-legged animals (tiger, wolf, unicorn: add more to `KINDS`) come from
+   `scene/beast.js`, the monkey fighter with a staff from `scene/monkey.js`, outdoor places (snowy pass at night, dusk
+   valley) from `scene/wilds.js`. New creatures and props are drawn with `scene/raster.js` Layers the way
    `scene/dragon.js` is; new hero looks go in `LOOKS` in `scene/hero.js`.
 4. **Sound.** Write `<film>/cues.json` (beat speed/style/cut, voice file, events at the film's hit times) and run
    `python3 SKILL_DIR/scripts/build_audio.py <film>`. Sounds: `sfx/synth` (boom whoosh swing thunder zap fire rumble
@@ -78,15 +81,24 @@ something is truly blocked.
    hit on screen gets a sound on the same frame; drums cut on the last big moment.
    Free computer voice: `say -o <film>/assets/audio/voice.aiff "<lines>"` (macOS) or PowerShell
    `Add-Type -AssemblyName System.Speech` + `SpeechSynthesizer.SetOutputToWaveFile` (Windows).
-5. **Look, judge, fix (at least two rounds).** In the film folder:
+5. **Real physics (every action film).** Debris must not be faked with parabolas. Add `export const PHYSICS = {...}`
+   at the end of `scene/film.js` (fighter colliders, spawns of rock / ice / wood / snow / ember / spark / petal / star
+   at each impact, blasts on the big hits; format at the top of `scripts/physics_bake.mjs`, times in action time),
+   call `drawPhysics(f, ta)` from `scene/physics.js` in `renderFrame`, then bake:
+   `node SKILL_DIR/scripts/physics_bake.mjs <film>` -> `scene/baked/physics.js`. Rapier simulates every piece at
+   120 Hz: they fly, bounce off the fighters' bodies, collide, roll and settle on the floor; the film only plays the
+   bake back, so every frame stays a pure function of t. Bake again after any change to PHYSICS or the moves.
+   Recolour a kind with `setPhysicsLook("ice", [...])`. (Same engine as pmndrs/react-three-rapier, used directly in
+   2D, because our films are pixel canvases, not React.)
+6. **Look, judge, fix (at least two rounds).** In the film folder:
    `node tools/stills.mjs stills.png <8-16 times across the film>` and open the PNG;
    `node tools/motion_check.mjs` (every actor moves at least 25 px each half second in action films; fighters swap
    sides 3+ times; both in view 85%+). Fix the worst thing, check again. Typical fixes are in directing.md.
-6. **Check:** `npx hyperframes check` in the film folder (Node 22: on macOS `export PATH=/opt/homebrew/opt/node@22/bin:$PATH`
+7. **Check:** `npx hyperframes check` in the film folder (Node 22: on macOS `export PATH=/opt/homebrew/opt/node@22/bin:$PATH`
    if the default node is broken).
-7. **Preview:** if the VideoHub MCP is available, `hub_live({project: "<film folder>"})`; otherwise
+8. **Preview:** if the VideoHub MCP is available, `hub_live({project: "<film folder>"})`; otherwise
    `npx hyperframes preview` in the film folder. Tell the user to watch it and send notes. Fix notes in the code.
-8. **Render only when they say so:** `npx hyperframes render -o <Film_Name>.mp4` in the film folder (or `hub_render`
+9. **Render only when they say so:** `npx hyperframes render -o <Film_Name>.mp4` in the film folder (or `hub_render`
    with VideoHub). One render at a time. Check the MP4 (`ffprobe`: size, 30 fps, duration, audio) and tell them the path.
 
 ## Script format
