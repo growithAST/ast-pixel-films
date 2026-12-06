@@ -4,6 +4,7 @@
 //        [--title "Shown title"] [--example king-vs-dragon]
 import { cpSync, readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
+import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const a = Object.fromEntries(process.argv.slice(2).join(" ").split(/--/).filter(Boolean).map((s) => { const [k, ...v] = s.trim().split(" "); return [k, v.join(" ") || true]; }));
@@ -23,7 +24,18 @@ if (a.example) {
   cpSync(join(ex, "film.js"), join(dir, "scene/film.js"));
   for (const f of ["cues.json", "script.md"]) if (existsSync(join(ex, f))) cpSync(join(ex, f), join(dir, f));
   if (a.dur && +a.dur !== 20) console.log("note: the example is made for 20 s, so the film is 20 s");
-} else writeFileSync(join(dir, "cues.json"), JSON.stringify({ duration: DUR, beat: { speed: "middle", style: "epic", cut: DUR - 1.5 }, voice: null, events: [] }, null, 1) + "\n");
+} else {
+  // default cues, timed to the starter film's beats (fractions of the length), so the film plays with sound at once
+  const B = (f) => +(f * DUR).toFixed(2);
+  const events = [["rumble", 0, 0.5], ["whoosh", B(0.28), 0.7], ["thunder", B(0.33), 1], ["zap", B(0.35), 0.8], ["riser", B(0.4), 0.6],
+    ["whoosh", B(0.52), 0.9], ["hit_metal_clang", B(0.55), 0.9], ["boom", B(0.56), 1], ["thunder", B(0.85), 0.8]];
+  writeFileSync(join(dir, "cues.json"), JSON.stringify({ duration: DUR, beat: { speed: "middle", style: "epic", cut: B(0.85), build: true }, voice: null, events }, null, 1) + "\n");
+}
+// build the soundtrack now, so the film is checkable and previewable straight away
+for (const py of process.platform === "win32" ? ["python", "py"] : ["python3", "python"]) {
+  const r = spawnSync(py, [join(ROOT, "scripts/build_audio.py"), dir], { stdio: "inherit" });
+  if (r.status === 0) break;
+}
 mkdirSync(join(dir, ".videohub"), { recursive: true });
 writeFileSync(join(dir, ".videohub/project.json"), JSON.stringify({ title, render: { fps: FPS } }, null, 1) + "\n");
 console.log(`film ready: ${dir}\n  ${W}x${H} (${orient}), ${DUR} s at ${FPS} fps\n  next: write scene/film.js and cues.json, then  node tools/stills.mjs stills.png 1 2 3`);

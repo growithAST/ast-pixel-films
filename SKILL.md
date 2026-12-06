@@ -60,6 +60,7 @@ something is truly blocked.
    `node SKILL_DIR/scripts/new_film.mjs --out <films folder> --name <Film_Name> --orient landscape|portrait --dur <s> --title "<Title>"`
    (add `--example king-vs-dragon` for idea 1: it copies the finished 20 s film, script and sound cues; that film is
    fixed at 20 s, so for another length start from the starter and borrow its pieces.)
+   It also writes a default `cues.json` and builds a first soundtrack, so the film previews with sound at once.
 2. **Script file.** Save the beat table as `<film>/script.md`.
 3. **Direct `scene/film.js`.** Read `references/directing.md` (the rules that made PX01 work) and
    `references/kit.md` (what each piece draws and how to use any of the 244 effects) before writing. Keep the
