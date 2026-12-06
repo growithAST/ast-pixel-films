@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width={{W}}, height={{H}}">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+  html,body{margin:0;width:{{W}}px;height:{{H}}px;overflow:hidden;background:#000}
+  #main{position:relative;width:{{W}}px;height:{{H}}px;overflow:hidden;background:#000}
+  #px{position:absolute;left:0;top:0;width:{{W}}px;height:{{H}}px;image-rendering:pixelated;image-rendering:crisp-edges}
+</style></head>
+<body>
+<!-- {{TITLE}}: pixel film by ast-pixel-films. Every frame is drawn from the timeline's time by scene/film.js (pixelfx, MIT). -->
+<div id="main" data-composition-id="main" data-start="0" data-width="{{W}}" data-height="{{H}}" data-duration="{{DUR}}">
+  <canvas id="px" class="clip" data-start="0" data-duration="{{DUR}}" data-track-index="0" width="320" height="180"></canvas>
+  <audio id="soundtrack" class="clip" data-start="0" data-duration="{{DUR}}" data-track-index="1" src="assets/audio/soundtrack.wav"></audio>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.set({}, {}, {{DUR}});
+  window.__timelines["main"] = tl;
+</script>
+<script type="module">
+  import { rgbaAt, DURATION } from "./scene/film.js";
+  const cv = document.getElementById("px"), ctx = cv.getContext("2d");
+  let img = null;
+  function renderAt(t) {
+    const { rgba, w, h } = rgbaAt(Math.max(0, Math.min(DURATION - 0.001, t)));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; img = null; }
+    if (!img) img = ctx.createImageData(w, h);
+    img.data.set(rgba);
+    ctx.putImageData(img, 0, 0);
+  }
+  window.renderAt = renderAt;
+  window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+  renderAt(0);
+</script>
+</body></html>
