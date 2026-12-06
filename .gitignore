@@ -4,3 +4,5 @@ node_modules/
 /template/render/
 .hyperframes/artifacts/
 __pycache__/
+
+!examples/*/*.mp4

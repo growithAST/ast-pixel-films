@@ -1,7 +1,8 @@
 // The hero: pixelfx's rigged armoured character, recoloured by a LOOK (king, ninja, wizard, samurai, ranger or your own),
 // with an optional cape and headgear. drawHero(frame, X, Y, pose, { look, flip, ... }) draws him with his feet at world (X + pose.x, Y + pose.y). Pure.
 
-import { posed, skeleton, hex, mix, DUMMY_PAL } from "../lib/pixelfx/core/index.js";
+import { skeleton, hex, mix, DUMMY_PAL } from "../lib/pixelfx/core/index.js";
+import { posed, setRigScale } from "./rigK.js"; // pixelfx rig with a detail scale (frame.z)
 import { Layer, ramp, step } from "./raster.js";
 
 const INK = hex("#0c0709");
@@ -24,7 +25,7 @@ export const LOOKS = {
 const swapOf = (look) => new Map(Object.entries(look.colors).map(([k, v]) => [hex(DUMMY_PAL[k]) >>> 0, hex(v)]));
 const SWAPS = new Map();
 
-const capeL = new Layer(120, 90, 60, 70);
+const CAPES = new Map(), capeFor = (k) => { if (!CAPES.has(k)) CAPES.set(k, new Layer(120, 90, 60, 70, k)); return CAPES.get(k); };
 const MARK = hex(DUMMY_PAL.m) >>> 0;
 
 /**
@@ -36,12 +37,14 @@ export function drawHero(frame, X, Y, q, o = {}) {
   if (!SWAPS.has(look)) SWAPS.set(look, { swap: swapOf(look), cape: look.cape ? ramp(look.cape) : null });
   const { swap: SWAP, cape: CAPE } = SWAPS.get(look);
   const t = o.t ?? 0, flow = o.flow ?? 0.2, bx = X + Math.round(q.x ?? 0), by = Y + Math.round(q.y ?? 0), flip = !!o.flip, S = flip ? -1 : 1;
-  const mx = (lx) => (flip ? bx - lx - 1 : bx + lx);
+  const z = frame.z ?? 1, capeL = capeFor(z); // z: detail of the frame (fine pixels per world pixel)
+  setRigScale(z);
+  const mx = (lx) => (flip ? bx * z - lx - 1 : bx * z + lx);
   const J = skeleton(q).joints;
   // ---- after-images: light, not paint
   for (const g of o.ghosts ?? []) {
     const r = posed(g.pose), gx = X + Math.round(g.pose.x ?? 0), gy = Y + Math.round(g.pose.y ?? 0), c = o.ghostC ?? hex("#ffb060"), gf = g.flip ?? flip;
-    for (let i = 0; i < r.n; i++) addLight(frame, gf ? gx - r.xs[i] - 1 : gx + r.xs[i], gy + r.ys[i], c, (o.ghostK ?? 0.1) * g.k);
+    for (let i = 0; i < r.n; i++) addLight(frame, gf ? gx * z - r.xs[i] - 1 : gx * z + r.xs[i], gy * z + r.ys[i], c, (o.ghostK ?? 0.1) * g.k);
   }
   if (CAPE) {
   // ---- cape: from the shoulders, hanging behind him, streaming back as he moves
@@ -72,15 +75,15 @@ export function drawHero(frame, X, Y, q, o = {}) {
   const hN = J.handN, eN = J.elbowN;
   for (let i = 0; i < r.n; i++) {
     let c = SWAP.get(r.color[i] >>> 0) ?? r.color[i];
-    const lx = r.xs[i], ly = r.ys[i];
+    const lx = r.xs[i], ly = r.ys[i], wlx = lx / z, wly = ly / z;
     if (singe > 0) {
-      const d = Math.min(dSeg(lx + 0.5, ly + 0.5, eN, hN), dSeg(lx + 0.5, ly + 0.5, J.shoulderN, eN) + 1);
+      const d = Math.min(dSeg(wlx + 0.5, wly + 0.5, eN, hN), dSeg(wlx + 0.5, wly + 0.5, J.shoulderN, eN) + 1);
       if (d < 3.2) c = mix(c, CHAR, singe * 0.75 * (1 - d / 4.5));
     }
     if (o.eye && (r.color[i] >>> 0) === MARK) c = o.eye;
     if (o.dark) c = mix(c, hex("#05040a"), o.dark);
     if (flash > 0) c = mix(c, o.flashC ?? hex("#ffffff"), flash);
-    const sx = mx(lx) - frame.ox, sy = by + ly - frame.oy;
+    const sx = mx(lx) - frame.ox, sy = by * z + ly - frame.oy;
     if (sx >= 0 && sy >= 0 && sx < W && sy < H) F[sy * W + sx] = c;
   }
   // ---- crown on the helm
@@ -100,8 +103,7 @@ function drawHeadgear(frame, look, hd, S, flash, dark, t) {
   const put = (x, y, c) => {
     if (dark) c = mix(c, hex("#05040a"), dark);
     if (flash > 0) c = mix(c, hex("#ffffff"), flash);
-    const sx = Math.round(x) - frame.ox, sy = Math.round(y) - frame.oy;
-    if (sx >= 0 && sy >= 0 && sx < W && sy < H) F[sy * W + sx] = c;
+    block(frame, Math.round(x), Math.round(y), c);
   };
   const [hx, hy] = hd;
   if (look.head === "wizard") {
@@ -140,10 +142,19 @@ export function drawCrown(frame, cx, cy, flash = 0, dark = 0) {
     if (ch === "k" && j === 0) c = GOLD[3];
     if (dark) c = mix(c, hex("#05040a"), dark);
     if (flash > 0) c = mix(c, hex("#ffffff"), flash);
-    const sx = cx + i - frame.ox, sy = cy + j - 3 - frame.oy;
-    if (sx >= 0 && sy >= 0 && sx < W && sy < H) F[sy * W + sx] = c;
+    block(frame, cx + i, cy + j - 3, c);
   }));
-  addLight(frame, cx + 3, cy - 1, GOLD[3], 0.25);
+  const z = frame.z ?? 1;
+  addLight(frame, (cx + 3) * z, (cy - 1) * z, GOLD[3], 0.25);
+}
+
+/** One world pixel at (x, y): a z x z block on a detail frame (frame.z), one pixel otherwise. */
+function block(frame, x, y, c) {
+  const z = frame.z ?? 1, F = frame.color, W = frame.w, H = frame.h;
+  for (let b = 0; b < z; b++) for (let a = 0; a < z; a++) {
+    const sx = x * z + a - frame.ox, sy = y * z + b - frame.oy;
+    if (sx >= 0 && sy >= 0 && sx < W && sy < H) F[sy * W + sx] = c;
+  }
 }
 
 function dSeg(x, y, a, b) {

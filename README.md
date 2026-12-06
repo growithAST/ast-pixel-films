@@ -38,8 +38,8 @@ MP4 locally when you say so.
 | `SKILL.md` | the skill: question flow, build steps, rules |
 | `references/` | the 10 ideas, directing rules, kit reference |
 | `template/` | copied into every new film: canvas page, scene code (hero, dragon, arena, beasts, monkey, outdoor places, effects, physics player), pixelfx library, check tools |
-| `examples/king-vs-dragon/` | the 20 s promo fight this kit came from (film, script, sound cues) |
-| `scripts/` | `physics_bake.mjs` (real rigid-body debris with Rapier), `new_film.mjs`, `sound.py` (beats + synth sounds), `build_audio.py` (mixer), `doctor.mjs` |
+| `examples/` | three finished 20 s fights with their final videos: `king-vs-dragon`, `tiger-vs-wolf`, `unicorn-vs-monkey` (film, script, sound cues, music, MP4) |
+| `scripts/` | `edm.py` (our own electronic music from numpy), `physics_bake.mjs` (real rigid-body debris with Rapier), `new_film.mjs`, `sound.py` (beats + synth sounds), `build_audio.py` (mixer), `doctor.mjs` |
 | `sfx/` | `synth/` made by `sound.py`, `cc0/` public-domain hits and swooshes |
 
 Try the example: 

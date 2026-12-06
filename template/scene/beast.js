@@ -41,7 +41,9 @@ export const KINDS = {
   },
 };
 
-const L = { far: new Layer(W, H, OX, OY), body: new Layer(W, H, OX, OY), near: new Layer(W, H, OX, OY), top: new Layer(W, H, OX, OY) };
+const LAYERS = new Map();
+const layersFor = (k) => { if (!LAYERS.has(k)) LAYERS.set(k, { far: new Layer(W, H, OX, OY, k), body: new Layer(W, H, OX, OY, k), near: new Layer(W, H, OX, OY, k), top: new Layer(W, H, OX, OY, k) }); return LAYERS.get(k); };
+let L = layersFor(1);
 
 /** Two-bone IK: from root to target with lengths a, b; bend = +1 / -1 picks the side the middle joint goes. */
 function ik(root, target, a, b, bend) {
@@ -71,6 +73,7 @@ function drawLeg(Ly, S, root, foot, len1, len2, r, bend, R, far) {
 export function drawBeast(frame, X, Y, kind, pose, t) {
   const S = typeof kind === "string" ? KINDS[kind] : kind;
   const q = { lift: 0, rear: 0, crouch: 0, run: 0, step: 0, air: 0, stretch: 0, neck: 0, head: 0, jaw: 0, tail: 0, tailUp: 0, eyes: 1, flash: 0, ...pose };
+  L = layersFor(frame.z ?? 1); // frame.z: detail (layer pixels per world pixel)
   for (const k in L) L[k].clear();
   const R = S.fur, B = S.belly;
   const cr = q.crouch, air = clamp(q.air), run = clamp(q.run);
@@ -161,7 +164,7 @@ export function drawBeast(frame, X, Y, kind, pose, t) {
     }
     Bd.ellipse(headP[0], headP[1], r, r * 0.92, hA, (u, v, x, y) => {
       if (u > 0.2 && v > 0.15) return step(B, lit(u, v, 0.25));
-      const sx = x - OX; if (S.stripe && v < -0.2 && Math.abs(u + 0.1) < 0.5 && ((sx % 3) + 3) % 3 === 0) return S.stripe;
+      const sx = x - OX; if (S.stripe && v < -0.2 && Math.abs(u + 0.1) < 0.5 && Math.floor(((sx % 3) + 3) % 3) === 0) return S.stripe;
       return step(R, lit(u, v, 0.05));
     });
     const hinge = add(add(headP, hd, 2), hn, 3);

@@ -29,7 +29,7 @@ Run `node SKILL_DIR/scripts/doctor.mjs` (macOS with Homebrew: if `node` fails to
 the exact install command for anything missing (macOS: Homebrew; Windows: winget). Fix what it lists, with the user's OK.
 Then run `npm install` once in SKILL_DIR: it fetches Rapier (`@dimforge/rapier2d-compat`, free, Apache-2.0) for the physics bake.
 
-## The seven questions (one per message, in this order)
+## The eight questions (one per message, in this order)
 
 **1. Idea.** Show the 10 ideas from `references/ideas.md` as a numbered list (title + one line each), and add
 "11. Your own idea: tell me in one or two lines". If they pick their own, repeat it back in one line.
@@ -57,14 +57,24 @@ is at least the voice's length plus 1.5 s.
 characters small on screen, the live preview may stutter). Pass it as `--pixel chunky|medium|fine`; it is
 `CFG.PIXEL` in `scene/config.js` and can be changed later in one line.
 
-Then say in two lines what you will make (idea, beat, voice, length, format, pixel size) and build it. No more questions unless
+**8. Fighter detail.** "How many pixels should the characters be made of?" 1. Fine (3x: three times more pixels each
+way than the world, smooth crisp characters, same size on screen; recommended, the default) 2. Medium (2x)
+3. Same as the world (1x, the old all-chunky look) 4. Extra fine (4x, slowest). Pass it as `--detail 3|2|1|4`; it is
+`CFG.DETAIL` in `scene/config.js`. The world and the effects keep the pixel size of question 7; only the fighters
+get finer (see "Fine fighters" in `references/kit.md`).
+
+Then say in two lines what you will make (idea, beat, voice, length, format, pixel size, fighter detail) and build it. No more questions unless
 something is truly blocked.
 
 ## Build
 
 1. **New film folder.** Ask where films should live only if the user has not said; default `./pixel-films/`.
-   `node SKILL_DIR/scripts/new_film.mjs --out <films folder> --name <Film_Name> --orient landscape|portrait --dur <s> --pixel chunky|medium|fine --title "<Title>"`
-   (add `--example king-vs-dragon` for idea 1: it copies the finished 20 s film, script and sound cues; that film is
+   `node SKILL_DIR/scripts/new_film.mjs --out <films folder> --name <Film_Name> --orient landscape|portrait --dur <s> --pixel chunky|medium|fine --detail 3 --title "<Title>"`
+   Finished 20 s fights to start from or borrow from (each has its final video in its examples folder):
+   `--example king-vs-dragon` (idea 1), `--example tiger-vs-wolf` (fire tiger vs ice wolf, snowy pass, real physics),
+   `--example unicorn-vs-monkey` (rainbow unicorn vs thunder monkey with clones and a growing staff, dusk valley).
+   The two animal fights also make their own electronic music (`scripts/edm.py` from `music.json`) and bake their physics.
+   (`--example king-vs-dragon` for idea 1: it copies the finished 20 s film, script and sound cues; that film is
    fixed at 20 s, so for another length start from the starter and borrow its pieces.)
    It also writes a default `cues.json` and builds a first soundtrack, so the film previews with sound at once.
 2. **Script file.** Save the beat table as `<film>/script.md`.
@@ -115,6 +125,8 @@ something alive on screen: wind, embers, breathing). Last beat = the hero image,
 - `template/` copied into every film: `index.html` (canvas page, HyperFrames contract), `scene/` (film.js starter,
   hero.js, dragon.js, arena.js, fx.js, play.js, raster.js, config.js), `lib/pixelfx/` (core + all 244 effects),
   `tools/` (stills, motion_check), `assets/audio/`.
-- `examples/king-vs-dragon/`: the PX01 v3 promo fight (film.js, script.md, cues.json).
+- `examples/king-vs-dragon/`: the PX01 promo fight (film.js, script.md, cues.json, king-vs-dragon.mp4 final at 3x detail).
+- `examples/tiger-vs-wolf/`, `examples/unicorn-vs-monkey/`: PX02 and PX03 (film.js, script.md, cues.json, music.json and
+  the final MP4): beasts on four legs, the monkey fighter, outdoor places, real physics, our own EDM, 3x fighters.
 - `scripts/`: new_film.mjs, sound.py (beats + synth sfx), build_audio.py (mixer), doctor.mjs.
 - `references/`: ideas.md, directing.md, kit.md.

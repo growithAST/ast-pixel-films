@@ -64,6 +64,20 @@ colour x ambient + light + flash, written into an RGBA array at the frame's own 
 `renderFrame` multiplies the camera scale by it, so every shot keeps its framing logic; smaller pixels show more world
 and make characters smaller on screen. Fine (0.5) roughly doubles the work per frame.
 
+## Fine fighters (CFG.DETAIL, default 3)
+The world and every effect are drawn at the pixel size above; the fighters are drawn on their own detail frame with
+`CFG.DETAIL` x more pixels each way, so they look smooth and crisp at the same size on screen. In `renderFrame`:
+draw the sky, ground and behind-effects into the frame, then `const S = splitForFighters(f, CFG.DETAIL)`, draw fighters
+into `S.detail` (drawHero, drawBeast, drawDragon, drawMonkey, drawCrown all read `frame.z`), and keep drawing effects into
+`S.front`. Return `{ frame: S.front, back: f, detail: S.detail, ... }`; in `rgbaAt` start from `mergeLayers(r)` (see
+`scene/compose.js`). Anchors (hands, mouth, horn...) stay in world units, so every effect still lands right.
+- `Layer` (raster.js) takes a detail k: shapes take world coordinates, callbacks get world x, y, `set` paints a k x k
+  block, outlines are `round(k / 2)` pixels (change with `setOutline`).
+- The hero is drawn by `scene/rigK.js`, a copy of pixelfx's rig with a detail scale (the vendored lib stays unchanged).
+- See-through effects in front (smoke, dust) are blended over the fighters by `mergeLayers`. Draw your own see-through
+  shapes with `p.blendPx` (a real blend), not with a faded `poly` (a dither pattern looks like a mesh over fine pixels).
+- Cost: 3x is about 1.3-2x the time per frame of 1x (a big dragon is the slowest); renders stay around a minute.
+
 ## physics.js (real debris, baked with Rapier)
 `drawPhysics(frame, ta, only?)` draws every body baked by `scripts/physics_bake.mjs` into `scene/baked/physics.js`:
 rocks / ice / wood as lit, rotating pixel polygons that settle on the floor; snow, embers, sparks, petals and stars as

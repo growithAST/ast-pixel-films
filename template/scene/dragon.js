@@ -16,7 +16,9 @@ const BONE = ramp(["#4b4236", "#7d705a", "#b3a581", "#e8dfc0"]);
 const MOUTH = ramp(["#2a0608", "#5c1012", "#9a2418"]);
 const EYE = hex("#ffd84a"), EYE_HOT = hex("#fff6c8");
 
-const L = { far: new Layer(W, H, OX, OY), body: new Layer(W, H, OX, OY), near: new Layer(W, H, OX, OY), top: new Layer(W, H, OX, OY) };
+const LAYERS = new Map();
+const layersFor = (k) => { if (!LAYERS.has(k)) LAYERS.set(k, { far: new Layer(W, H, OX, OY, k), body: new Layer(W, H, OX, OY, k), near: new Layer(W, H, OX, OY, k), top: new Layer(W, H, OX, OY, k) }); return LAYERS.get(k); };
+let L = layersFor(1);
 
 const lerp = (a, b, u) => a + (b - a) * u;
 const rot = ([x, y], [cx, cy], a) => { const c = Math.cos(a), s = Math.sin(a); return [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c]; };
@@ -59,7 +61,7 @@ function drawWing(Ly, wg, membR, boneR, far) {
   Ly.poly(pts, (x, y) => {
     const dA = Math.abs((x - S[0]) * (E[1] - S[1]) - (y - S[1]) * (E[0] - S[0])) / (Math.hypot(E[0] - S[0], E[1] - S[1]) || 1);
     const dW = Math.hypot(x - Wr[0], y - Wr[1]);
-    const l = 0.75 - dW / 120 - (dA < 4 ? -0.15 : 0) + ((x * 7 + y * 3) % 11 === 0 ? -0.1 : 0);
+    const l = 0.75 - dW / 120 - (dA < 4 ? -0.15 : 0) + ((Math.floor(x) * 7 + Math.floor(y) * 3) % 11 === 0 ? -0.1 : 0);
     return step(membR, l);
   });
   // the finger bones, the arm and the forearm
@@ -86,6 +88,7 @@ function leg(Ly, hip, knee, ankle, toeDir, r, R, claws) {
  */
 export function drawDragon(frame, X, Y, flip, pose, t) {
   const q = { ...DRAGON_POSE, ...pose };
+  L = layersFor(frame.z ?? 1); // frame.z: detail (layer pixels per world pixel)
   for (const k in L) L[k].clear();
   const lift = q.lift, rear = q.rear * 0.45;
   // body frame: hip and shoulder, the front tipping up as it rears

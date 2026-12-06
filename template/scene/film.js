@@ -6,6 +6,7 @@ import { createFrame, clearFrame, poseAt, READY, hex, clamp } from "../lib/pixel
 import { CFG } from "./config.js";
 import { drawBackdrop, drawPillars, drawFloor, drawAsh } from "./arena.js";
 import { drawHero, addLight } from "./hero.js";
+import { splitForFighters, mergeLayers } from "./compose.js";
 import { drawBolt, drawArcs, drawAura, drawHit, drawRubble } from "./fx.js";
 import { playFx } from "./play.js";
 import * as strike from "../lib/pixelfx/fx/lightning/lightning-strike.js";
@@ -75,19 +76,21 @@ export function renderFrame(t) {
   const ta = actionTime(t), q = heroPose(ta), hx = q.x ?? 0;
   const cam = camera(t, ta, hx), [sx, sy] = shake(t);
   cam.s *= CFG.PIXEL ?? 0.75; // pixel size: 1 chunky, 0.75 medium (default), 0.5 fine
-  const w = Math.round(OUT_W / cam.s), h = Math.round(OUT_H / cam.s), f = frameFor(w, h);
-  clearFrame(f);
-  f.ox = Math.round(cam.x - w / 2) + sx;
-  f.oy = Math.round(cam.y - h / 2) + sy;
+  const w = Math.round(OUT_W / cam.s), h = Math.round(OUT_H / cam.s), back = frameFor(w, h);
+  clearFrame(back);
+  back.ox = Math.round(cam.x - w / 2) + sx;
+  back.oy = Math.round(cam.y - h / 2) + sy;
+  // three layers: the world in `back`, the fighters in `g` (CFG.DETAIL x finer pixels), effects in `f` (in front)
+  const S = splitForFighters(back, CFG.DETAIL ?? 1), g = S.detail, f = S.front;
   const end = t >= B(0.85);
   if (!end) {
-    drawBackdrop(f, t, cam, clamp((t - B(0.25)) / 0.5));
-    drawPillars(f, t, cam);
-    drawFloor(f, t, cam, ta > B(0.55) ? [{ x: 90, r: 30, k: 1, heat: clamp(1 - (ta - B(0.55)) / 2) }] : []);
+    drawBackdrop(back, t, cam, clamp((t - B(0.25)) / 0.5));
+    drawPillars(back, t, cam);
+    drawFloor(back, t, cam, ta > B(0.55) ? [{ x: 90, r: 30, k: 1, heat: clamp(1 - (ta - B(0.55)) / 2) }] : []);
   }
   const ch = charge(ta);
   const ghosts = q.ghost ? [[0.04, 1], [0.08, 0.6], [0.12, 0.3]].map(([dt, k]) => ({ pose: heroPose(ta - dt), k })) : [];
-  const H = drawHero(f, 0, 0, q, { look: LOOK, t, flow: 0.3 + ch * 0.5, ghosts, ghostC: hex("#7fd0ff"), ghostK: 0.22, flip: q.flip, eye: ch ? hex("#bff0ff") : null });
+  const H = drawHero(g, 0, 0, q, { look: LOOK, t, flow: 0.3 + ch * 0.5, ghosts, ghostC: hex("#7fd0ff"), ghostK: 0.22, flip: q.flip, eye: ch ? hex("#bff0ff") : null });
   if (ch) {
     drawAura(f, H.chest, t, ch, 26);
     drawArcs(f, [H.hand, H.tip, H.P("chest"), H.P("head"), H.P("elbowN")], t, 1, 3, 3);
@@ -100,15 +103,15 @@ export function renderFrame(t) {
     drawAsh(f, t, cam, 1, 1.2);
   } else {
     // the end: black, the hero lit by his own lightning, bolts behind him
-    for (let i = 0; i < 3; i++) { const g = (t * 2.3 + i * 0.37) % 1; if (g < 0.22) drawBolt(f, hx + (i - 1) * 50, f.oy - 10, hx + (i - 1) * 44, 0, 200 + i * 13 + Math.floor(t * 2.3), 1 - g / 0.22, 1, false); }
+    for (let i = 0; i < 3; i++) { const g = (t * 2.3 + i * 0.37) % 1; if (g < 0.22) drawBolt(back, hx + (i - 1) * 50, back.oy - 10, hx + (i - 1) * 44, 0, 200 + i * 13 + Math.floor(t * 2.3), 1 - g / 0.22, 1, false); }
   }
-  return { frame: f, amb: end ? 0 : ambient(t), flash: flashAt(t), end };
+  return { frame: f, back, detail: g, amb: end ? 0 : ambient(t), flash: flashAt(t), end };
 }
 const ambient = (t) => lerp(0.35, 0.85, seg(t, 0, B(0.15)));
 
 /** Composite into RGBA at the frame's own size: colour by ambient light, plus glow, plus flashes. */
 export function rgbaAt(t, out) {
-  const r = renderFrame(t), f = r.frame, n = f.w * f.h, C = f.color, L = f.light;
+  const r = renderFrame(t), f = mergeLayers(r), n = f.w * f.h, C = f.color, L = f.light;
   if (!out || out.length !== n * 4) out = new Uint8ClampedArray(n * 4);
   for (let i = 0; i < n; i++) {
     const c = C[i], l = L[i], a = (c >>> 24) / 255, k = r.end ? (c ? 0.85 : 0) : r.amb;

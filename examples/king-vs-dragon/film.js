@@ -6,6 +6,7 @@ import { createFrame, clearFrame, poseAt, READY, hex, clamp } from "../lib/pixel
 import { drawBackdrop, drawPillars, drawFloor, drawAsh } from "./arena.js";
 import { drawDragon } from "./dragon.js";
 import { drawKing, drawCrown, addLight } from "./hero.js";
+import { splitForFighters, mergeLayers } from "./compose.js";
 import { CFG } from "./config.js";
 import { drawBreath, drawInhale, drawHit, drawDownwash, drawSmokeBank, drawBolt, drawArcs, drawAura, drawSlashArc, drawRubble } from "./fx.js";
 
@@ -302,10 +303,13 @@ export function renderFrame(t) {
   const ta = actionTime(t), kq = kingPose(ta), kx = kq.x ?? 0, kL = kq.flip, kS = kL ? -1 : 1;
   const cam = camera(t, ta), [sx, sy] = shake(t);
   cam.s *= CFG.PIXEL ?? 0.75; // pixel size: 1 chunky, 0.75 medium (default), 0.5 fine
-  const w = Math.round(OUT_W / cam.s), h = Math.round(OUT_H / cam.s), f = frameFor(w, h);
-  clearFrame(f);
-  f.ox = Math.round(cam.x - w / 2) + sx;
-  f.oy = Math.round(cam.y - h / 2) + sy;
+  const w = Math.round(OUT_W / cam.s), h = Math.round(OUT_H / cam.s), back = frameFor(w, h);
+  clearFrame(back);
+  back.ox = Math.round(cam.x - w / 2) + sx;
+  back.oy = Math.round(cam.y - h / 2) + sy;
+  // world into back, fighters into g (CFG.DETAIL x finer pixels), every effect into f (in front)
+  const S = splitForFighters(back, CFG.DETAIL ?? 1), g = S.detail;
+  let f = S.front;
   const end = t >= 19.0, storm = clamp((t - 12.4) / 0.4);
 
   let D = null;
@@ -315,13 +319,13 @@ export function renderFrame(t) {
     if (ta > 5.6) scorch.push({ x: -100, r: 22, k: clamp((ta - 5.6) * 3), heat: clamp(1 - (ta - 6.4) / 3) });
     if (ta > 8.0) scorch.push({ x: -26, r: 18, k: 0.8, heat: clamp(1 - (ta - 8.0) / 1.5) });
     if (ta > 13.7) scorch.push({ x: -80, r: 30, k: clamp((ta - 13.7) * 3), heat: clamp(1 - (ta - 15) / 2) });
-    drawBackdrop(f, t, cam, storm);
-    drawPillars(f, t, cam);
-    drawFloor(f, t, cam, scorch);
-    drawSmokeBank(f, t, -230, 170, ta > 6.4 ? clamp((ta - 6.4) / 0.6) * 0.7 : 0, 0);
+    drawBackdrop(back, t, cam, storm);
+    drawPillars(back, t, cam);
+    drawFloor(back, t, cam, scorch);
+    drawSmokeBank(back, t, -230, 170, ta > 6.4 ? clamp((ta - 6.4) / 0.6) * 0.7 : 0, 0);
     const hit = (a, d) => ta - a >= 0 && ta - a < d;
     dq.flash = hit(17.0, 0.12) || hit(3.5, 0.08) || hit(4.5, 0.08) || hit(8.5, 0.08) || hit(9.5, 0.05) ? 1 : 0;
-    D = drawDragon(f, Math.round(dq.x), dq.bob, dq.flip, dq, t);
+    D = drawDragon(g, Math.round(dq.x), dq.bob, dq.flip, dq, t);
     if (dq.eyes > 0.5) {
       addLight(f, D.eye[0], D.eye[1], hex("#ffd84a"), t > 1.0 && t < 1.5 ? 1.5 : 0.6);
       if (t > 1.0 && t < 1.5) drawAura(f, D.eye, t, 0.8, 8);
@@ -337,7 +341,7 @@ export function renderFrame(t) {
   const blueEye = ta > 12.5 || (ta > 1.62 && ta < 10.05) ? hex("#bff0ff") : null;
   const pre = drawKing(scratch(), 0, 0, kq, { flip: kL });
   drawAura(f, pre.chest, t, ch, 18 + ch * 10);
-  const K = drawKing(f, 0, 0, kq, { t, flow, ghosts, ghostC: hex("#7fd0ff"), ghostK: 0.22, crown: crownOn, eye: blueEye, flip: kL });
+  const K = drawKing(g, 0, 0, kq, { t, flow, ghosts, ghostC: hex("#7fd0ff"), ghostK: 0.22, crown: crownOn, eye: blueEye, flip: kL });
   if (ch > 0.05) {
     const P = K.P, mid = [(K.hand[0] + K.tip[0]) / 2, (K.hand[1] + K.tip[1]) / 2];
     drawArcs(f, [P("handN"), P("elbowN"), P("shoulderN"), P("head"), P("chest"), P("pelvis"), P("kneeN"), P("ankleN"), P("handF"), K.tip, mid], t, Math.min(1, ch), Math.round(1 + ch * 3), 3);
@@ -350,7 +354,7 @@ export function renderFrame(t) {
     if (ta < 10.5) { const u = seg(ta, 10.05, 10.5); cx = lerp(30, -74, u); cy = lerp(-42, 0, u) - Math.sin(u * Math.PI) * 30; }
     else if (ta < 12.05) { const u = seg(ta, 10.5, 10.9); cx = lerp(-74, -80, sm(u)); cy = -Math.abs(Math.sin(u * 9)) * 4 * (1 - u); }
     else { const u = sm(seg(ta, 12.05, 12.3)); cx = lerp(-80, K.head[0] - 3, u); cy = lerp(0, K.head[1] - 2, u); }
-    drawCrown(f, Math.round(cx), Math.round(cy), 0, 0);
+    drawCrown(g, Math.round(cx), Math.round(cy), 0, 0);
   }
 
   if (!end) {
@@ -409,12 +413,12 @@ export function renderFrame(t) {
     const g = (t * 2.3 + i * 0.37) % 1;
     if (g < 0.22) drawBolt(f, (i - 1) * 50 + Math.sin(i * 7) * 20, f.oy - 10, (i - 1) * 44, 0, 200 + i * 13 + Math.floor(t * 2.3), 1 - g / 0.22, 1, false);
   }
-  return { frame: f, cam, amb: ambient(t), flash: flashAt(t), end };
+  return { frame: f, back, detail: g, cam, amb: ambient(t), flash: flashAt(t), end };
 }
 
 /** Composite into RGBA at the frame's own size: colour by the storm's light, plus glow, plus flashes. */
 export function rgbaAt(t, out) {
-  const r = renderFrame(t), f = r.frame, n = f.w * f.h, C = f.color, L = f.light;
+  const r = renderFrame(t), f = mergeLayers(r), n = f.w * f.h, C = f.color, L = f.light;
   if (!out || out.length !== n * 4) out = new Uint8ClampedArray(n * 4);
   const amb = r.amb, fl = r.flash;
   for (let i = 0; i < n; i++) {
